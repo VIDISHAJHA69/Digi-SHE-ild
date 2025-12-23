@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   sheGuardEnhancedProtection,
   type SheGuardEnhancedProtectionOutput,
@@ -15,16 +15,19 @@ import {
 } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Loader2, ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Loader2, ShieldCheck, Sparkles } from 'lucide-react';
 
 export default function SheGuardCard() {
   const [protection, setProtection] =
     useState<SheGuardEnhancedProtectionOutput | null>(null);
   const [isEnabled, setIsEnabled] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasAnalyzed, setHasAnalyzed] = useState(false);
 
   async function getSheGuardStatusAction() {
     setIsLoading(true);
+    setHasAnalyzed(true);
     try {
       const result = await sheGuardEnhancedProtection({
         userDescription:
@@ -48,10 +51,6 @@ export default function SheGuardCard() {
     }
   }
 
-  useEffect(() => {
-    getSheGuardStatusAction();
-  }, []);
-
   const handleToggle = (checked: boolean) => {
     setIsEnabled(checked);
     // Here you would typically call an API to update the user's settings
@@ -67,40 +66,49 @@ export default function SheGuardCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center justify-center gap-6 p-8">
+        {!hasAnalyzed && !isLoading && (
+          <Button onClick={getSheGuardStatusAction}>
+            <Sparkles className="mr-2 h-4 w-4" />
+            Analyze My Risk for She-Guard
+          </Button>
+        )}
+
         {isLoading ? (
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
             <p className="text-muted-foreground">Analyzing risk profile...</p>
           </div>
         ) : (
-          <>
-            <div className="flex items-center space-x-4">
-              <Switch
-                id="she-guard-toggle"
-                checked={isEnabled}
-                onCheckedChange={handleToggle}
-                aria-label="Toggle She-Guard Protection"
-                className="data-[state=checked]:bg-primary"
-              />
-              <Label htmlFor="she-guard-toggle" className="text-xl font-medium">
-                {isEnabled ? 'Protection Active' : 'Protection Inactive'}
-              </Label>
-            </div>
-            <div className="text-center p-4 bg-secondary/50 rounded-lg border max-w-md">
-              {protection?.enhancedProtectionNeeded ? (
-                <p className="font-semibold text-primary">
-                  AI Recommends Activation
+          hasAnalyzed && (
+            <>
+              <div className="flex items-center space-x-4">
+                <Switch
+                  id="she-guard-toggle"
+                  checked={isEnabled}
+                  onCheckedChange={handleToggle}
+                  aria-label="Toggle She-Guard Protection"
+                  className="data-[state=checked]:bg-primary"
+                />
+                <Label htmlFor="she-guard-toggle" className="text-xl font-medium">
+                  {isEnabled ? 'Protection Active' : 'Protection Inactive'}
+                </Label>
+              </div>
+              <div className="text-center p-4 bg-secondary/50 rounded-lg border max-w-md">
+                {protection?.enhancedProtectionNeeded ? (
+                  <p className="font-semibold text-primary">
+                    AI Recommends Activation
+                  </p>
+                ) : (
+                  <p className="font-semibold text-muted-foreground">
+                    Standard Protection is Active
+                  </p>
+                )}
+                <p className="text-sm text-muted-foreground mt-1">
+                  {protection?.reason}
                 </p>
-              ) : (
-                <p className="font-semibold text-muted-foreground">
-                  Standard Protection is Active
-                </p>
-              )}
-              <p className="text-sm text-muted-foreground mt-1">
-                {protection?.reason}
-              </p>
-            </div>
-          </>
+              </div>
+            </>
+          )
         )}
       </CardContent>
       <CardFooter className="text-xs text-muted-foreground">
