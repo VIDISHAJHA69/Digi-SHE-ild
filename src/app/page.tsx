@@ -22,7 +22,7 @@ const featureCards = [
     icon: BrainCircuit,
     title: 'AI-Driven Risk Assessment',
     description: 'Dynamically classifies risk levels and suggests safety features.',
-    href: '/#',
+    href: '/dashboard',
   },
   {
     icon: FilePlus2,
@@ -59,9 +59,21 @@ const featureCards = [
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-background">
+       <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-card px-4 sm:px-6">
+         <div className="flex items-center gap-2">
+            <ShieldCheck className="h-6 w-6 text-primary" />
+            <span className="font-semibold text-lg">Digi SHE-ild</span>
+         </div>
+         <nav className="ml-auto flex items-center gap-4">
+             <Link href="/dashboard">
+                <Button>Go to Dashboard</Button>
+            </Link>
+         </nav>
+       </header>
+
       <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48">
+        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48 bg-secondary/20">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center space-y-4 text-center">
               <div className="inline-block rounded-lg bg-muted px-3 py-1 text-sm">
@@ -89,7 +101,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="features" className="w-full py-12 md:py-24 lg:py-32 bg-secondary/30">
+        <section id="features" className="w-full py-12 md:py-24 lg:py-32">
           <div className="container px-4 md:px-6">
             <div className="flex flex-col items-center justify-center space-y-4 text-center">
               <div className="space-y-2">
@@ -102,13 +114,13 @@ export default function Home() {
                 </p>
               </div>
             </div>
-            <div className="mx-auto grid max-w-5xl items-start gap-6 py-12 sm:grid-cols-2 md:grid-cols-3 lg:gap-12">
+            <div className="mx-auto grid max-w-5xl items-start gap-6 py-12 lg:grid-cols-3 md:grid-cols-2">
               {featureCards.map((feature, index) => (
-                <Link href={feature.href} key={index}>
-                  <Card className="h-full hover:shadow-lg transition-shadow duration-300 flex flex-col">
+                <Link href={feature.href} key={index} className="block">
+                  <Card className="h-full hover:shadow-lg transition-shadow duration-300 flex flex-col group">
                     <CardHeader>
                       <div className="flex items-center gap-4">
-                         <div className="bg-primary/10 p-3 rounded-full">
+                         <div className="bg-primary/10 p-3 rounded-full group-hover:bg-primary/20 transition-colors">
                             <feature.icon className="w-6 h-6 text-primary" />
                         </div>
                         <CardTitle>{feature.title}</CardTitle>
