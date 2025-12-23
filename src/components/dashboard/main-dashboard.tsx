@@ -1,7 +1,7 @@
 import ReportIncidentCard from './report-incident-card';
 import ThreatMonitoringCard from './threat-monitoring-card';
 import RiskAssessmentCard from './risk-assessment-card';
-import SheGuardCard from './she-guard-card';
+import SheGuardSummaryCard from './she-guard-summary-card';
 import EvidenceVaultSummary from './evidence-vault-summary';
 import WellnessCard from './wellness-card';
 
@@ -13,7 +13,7 @@ export default function MainDashboard() {
         <ThreatMonitoringCard />
         <RiskAssessmentCard />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <SheGuardCard />
+          <SheGuardSummaryCard />
           <WellnessCard />
         </div>
       </div>

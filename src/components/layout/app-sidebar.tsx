@@ -18,12 +18,14 @@ import {
   HelpCircle,
   FolderLock,
   HeartPulse,
+  ShieldCheck,
 } from 'lucide-react';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/reporting', label: 'Report & Guide', icon: FileText },
   { href: '/evidence-vault', label: 'Evidence Vault', icon: FolderLock },
+  { href: '/she-guard', label: 'She-Guard', icon: ShieldCheck },
   { href: '/wellness', label: 'Wellness Support', icon: HeartPulse },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];

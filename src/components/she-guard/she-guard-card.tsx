@@ -9,6 +9,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -20,7 +21,7 @@ export default function SheGuardCard() {
   const [protection, setProtection] =
     useState<SheGuardEnhancedProtectionOutput | null>(null);
   const [isEnabled, setIsEnabled] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   async function getSheGuardStatusAction() {
     setIsLoading(true);
@@ -53,22 +54,24 @@ export default function SheGuardCard() {
 
   const handleToggle = (checked: boolean) => {
     setIsEnabled(checked);
+    // Here you would typically call an API to update the user's settings
   };
 
   return (
-    <Card className="shadow-lg flex flex-col h-full bg-gradient-to-br from-primary/5 via-background to-background">
+    <Card className="shadow-lg">
       <CardHeader>
-        <CardTitle className="flex items-center gap-3">
-          <ShieldCheck className="h-6 w-6 text-primary" />
-          She-Guard
-        </CardTitle>
+        <CardTitle>Protection Status</CardTitle>
         <CardDescription>
-          Enhanced protection for high-risk groups.
+          Based on our AI analysis, we determine if enhanced protection is
+          recommended for your profile.
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex-grow flex flex-col justify-center items-center gap-4">
+      <CardContent className="flex flex-col items-center justify-center gap-6 p-8">
         {isLoading ? (
-          <Loader2 className="h-10 w-10 animate-spin text-primary" />
+          <div className="flex flex-col items-center gap-4">
+            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            <p className="text-muted-foreground">Analyzing risk profile...</p>
+          </div>
         ) : (
           <>
             <div className="flex items-center space-x-4">
@@ -77,28 +80,32 @@ export default function SheGuardCard() {
                 checked={isEnabled}
                 onCheckedChange={handleToggle}
                 aria-label="Toggle She-Guard Protection"
+                className="data-[state=checked]:bg-primary"
               />
-              <Label htmlFor="she-guard-toggle" className="text-lg font-medium">
-                Enhanced Protection
+              <Label htmlFor="she-guard-toggle" className="text-xl font-medium">
+                {isEnabled ? 'Protection Active' : 'Protection Inactive'}
               </Label>
             </div>
-            <div className="text-center p-3 bg-background rounded-lg border">
+            <div className="text-center p-4 bg-secondary/50 rounded-lg border max-w-md">
               {protection?.enhancedProtectionNeeded ? (
-                <p className="text-sm text-primary font-semibold">
-                  AI recommends activation based on risk profile.
+                <p className="font-semibold text-primary">
+                  AI Recommends Activation
                 </p>
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  AI analysis complete. Standard protection active.
+                <p className="font-semibold text-muted-foreground">
+                  Standard Protection is Active
                 </p>
               )}
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-sm text-muted-foreground mt-1">
                 {protection?.reason}
               </p>
             </div>
           </>
         )}
       </CardContent>
+      <CardFooter className="text-xs text-muted-foreground">
+        She-Guard automatically filters harmful content, limits unwanted interactions, and provides priority support when enabled. You can manage this setting at any time.
+      </CardFooter>
     </Card>
   );
 }
