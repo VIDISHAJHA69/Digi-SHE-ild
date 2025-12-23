@@ -27,7 +27,7 @@ export default function SheGuardCard() {
 
   async function getSheGuardStatusAction() {
     setIsLoading(true);
-    setHasAnalyzed(true);
+    setHasAnalyzed(false); // Reset analysis state
     try {
       const result = await sheGuardEnhancedProtection({
         userDescription:
@@ -48,6 +48,7 @@ export default function SheGuardCard() {
       });
     } finally {
       setIsLoading(false);
+      setHasAnalyzed(true); // Set analysis state after completion
     }
   }
 
