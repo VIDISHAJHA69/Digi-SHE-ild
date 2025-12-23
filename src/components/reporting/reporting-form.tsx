@@ -29,13 +29,18 @@ import {
   ShieldCheck,
   Heart,
   Gavel,
-  Loader2
+  Loader2,
+  Sparkles
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   getLegalGuidance,
   type LegalGuidanceOutput,
 } from '@/ai/flows/legal-guidance-flow';
+import {
+  generateComplaint,
+  type ComplaintGeneratorOutput,
+} from '@/ai/flows/complaint-generator-flow';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 const abuseTypes = [
@@ -66,20 +71,12 @@ export default function ReportingForm() {
   });
 
   const [guidance, setGuidance] = useState<LegalGuidanceOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [complaint, setComplaint] = useState<ComplaintGeneratorOutput | null>(null);
+  const [isGuidanceLoading, setIsGuidanceLoading] = useState(false);
+  const [isComplaintLoading, setIsComplaintLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('step1');
 
-
-  const generatedComplaint = `INCIDENT REPORT
-Platform: ${formData.platform || '[Not Specified]'}
-Type of Abuse: ${formData.abuseType || '[Not Specified]'}
-Link to Incident: ${formData.link || '[Not Provided]'}
----
-DETAILS:
-${formData.details || '[No details provided]'}
----
-Evidence attached: ${formData.evidenceName || 'None'}`;
 
   const handleReport = (authority: string) => {
     toast({
@@ -93,21 +90,50 @@ Evidence attached: ${formData.evidenceName || 'None'}`;
         setError("Please provide incident details and abuse type for legal guidance.");
         return;
     }
-    setIsLoading(true);
+    setIsGuidanceLoading(true);
     setError(null);
     setGuidance(null);
     try {
       const result = await getLegalGuidance({
-        incidentDetails: generatedComplaint,
+        incidentDetails: complaint?.complaintDraft || '',
       });
       setGuidance(result);
     } catch (e) {
       setError('Failed to get legal guidance. Please try again.');
       console.error(e);
     } finally {
-      setIsLoading(false);
+      setIsGuidanceLoading(false);
     }
   }
+
+  async function generateComplaintAction() {
+     if (!formData.details) {
+        setError("Please provide incident details to generate a complaint.");
+        return;
+    }
+    setIsComplaintLoading(true);
+    setError(null);
+    setComplaint(null);
+    try {
+      const result = await generateComplaint(formData);
+      setComplaint(result);
+    } catch (e) {
+      setError('Failed to generate complaint. Please try again.');
+      console.error(e);
+    } finally {
+      setIsComplaintLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (activeTab === 'step3') {
+        generateComplaintAction();
+    }
+    if (activeTab === 'step4') {
+        getGuidanceAction();
+    }
+  }, [activeTab]);
+
 
   return (
     <Card className="shadow-lg">
@@ -226,8 +252,8 @@ Evidence attached: ${formData.evidenceName || 'None'}`;
 
         <TabsContent value="step3">
           <CardHeader>
-            <CardTitle>Auto-Generated Complaint</CardTitle>
-            <CardDescription>Our AI has drafted a formal complaint based on the information you provided. Review it below.</CardDescription>
+            <CardTitle>AI-Generated Complaint</CardTitle>
+            <CardDescription>Our AI has drafted a formal complaint based on the information you provided. Review and edit if needed.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-2 text-muted-foreground">
@@ -235,9 +261,13 @@ Evidence attached: ${formData.evidenceName || 'None'}`;
               <span className="text-sm font-semibold">Complaint Draft</span>
             </div>
             <div className="p-4 bg-secondary/50 rounded-lg border h-64 overflow-y-auto">
-              <pre className="text-sm whitespace-pre-wrap font-body">
-                {generatedComplaint}
-              </pre>
+             {isComplaintLoading && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /> <span className="ml-2">Generating...</span></div>}
+              {error && !isComplaintLoading && <p className="text-sm text-destructive">{error}</p>}
+              {complaint && (
+                 <pre className="text-sm whitespace-pre-wrap font-body">
+                    {complaint.complaintDraft}
+                 </pre>
+              )}
             </div>
             <p className="text-xs text-muted-foreground">
               This standardized complaint is ready for submission to platforms or authorities.
@@ -245,7 +275,7 @@ Evidence attached: ${formData.evidenceName || 'None'}`;
           </CardContent>
            <CardFooter className="flex justify-between">
             <Button variant="outline" onClick={() => setActiveTab('step2')}>Previous</Button>
-            <Button onClick={() => { setActiveTab('step4'); getGuidanceAction(); }}>Next Step: Get Guidance</Button>
+            <Button onClick={() => setActiveTab('step4')}>Next Step: Get Guidance</Button>
           </CardFooter>
         </TabsContent>
 
@@ -255,22 +285,26 @@ Evidence attached: ${formData.evidenceName || 'None'}`;
             <CardDescription>Understand your rights and the next steps you can take with AI-powered legal information.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {isLoading && <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin" /> <span className="ml-2">Getting guidance...</span></div>}
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {isGuidanceLoading && <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin" /> <span className="ml-2">Getting guidance...</span></div>}
+            {error && !isGuidanceLoading && <p className="text-sm text-destructive">{error}</p>}
             {guidance && (
               <Alert>
                 <AlertTitle className="flex items-center gap-2">
                     <Gavel/>
                   AI Legal Guidance
                 </AlertTitle>
-                <AlertDescription className="mt-2 space-y-3">
+                <AlertDescription className="mt-2 space-y-4">
                   <div>
-                    <h4 className="font-semibold">Your Rights:</h4>
+                    <h4 className="font-semibold">Your Potential Rights:</h4>
                     <p className="whitespace-pre-wrap">{guidance.rights}</p>
                   </div>
                    <div>
                     <h4 className="font-semibold">Recommended Actions:</h4>
                     <p className="whitespace-pre-wrap">{guidance.actions}</p>
+                  </div>
+                   <div>
+                    <h4 className="font-semibold">Local Help & Resources:</h4>
+                    <p className="whitespace-pre-wrap">{guidance.localHelp}</p>
                   </div>
                 </AlertDescription>
               </Alert>

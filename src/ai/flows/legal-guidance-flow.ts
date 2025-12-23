@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview A Genkit flow that provides in-app legal guidance to victims of cyber abuse.
+ * @fileOverview A Genkit flow that provides in-app legal guidance and local help resources to victims of cyber abuse.
  *
  * - getLegalGuidance - A function that provides legal info based on an incident report.
  * - LegalGuidanceInput - The input type for the getLegalGuidance function.
@@ -27,6 +27,11 @@ const LegalGuidanceOutputSchema = z.object({
     .describe(
       'Recommended legal and non-legal actions the victim can take.'
     ),
+  localHelp: z
+    .string()
+    .describe(
+      'A list of local help resources including cyber cells, women cyber cells, and support NGOs with placeholder contact numbers and links.'
+    ),
 });
 export type LegalGuidanceOutput = z.infer<typeof LegalGuidanceOutputSchema>;
 
@@ -40,14 +45,21 @@ const legalGuidancePrompt = ai.definePrompt({
   name: 'legalGuidancePrompt',
   input: { schema: LegalGuidanceInputSchema },
   output: { schema: LegalGuidanceOutputSchema },
-  prompt: `You are an AI assistant providing preliminary legal information for victims of cybercrime. This is not legal advice.
+  prompt: `You are an AI assistant providing preliminary legal information and support resources for victims of cybercrime. This is not legal advice.
 
-  Based on the following incident report, provide general information about the user's potential rights and suggest a course of action. This can include reporting to authorities, platforms, and seeking support.
+  Based on the following incident report, provide:
+  1.  **Potential Rights**: General information about the user's potential legal rights.
+  2.  **Recommended Actions**: A suggested course of action (e.g., reporting to authorities, platforms, seeking support).
+  3.  **Local Help Resources**: A list of key local resources. Provide placeholder contact numbers and website links for the following:
+      - National Cyber Crime Reporting Portal
+      - National Helpline for Women
+      - A generic local police station contact.
+      - A generic support NGO.
 
   Incident Report:
   "{{{incidentDetails}}}"
 
-  Explain potential rights and recommended actions clearly and empathetically.
+  Explain potential rights and recommended actions clearly and empathetically. Format the local help resources in a clear, easy-to-read list.
   `,
 });
 
