@@ -1,19 +1,19 @@
-import WellnessSupport from '@/components/wellness/wellness-support';
+import SupportResources from '@/components/wellness/support-resources';
 import { HeartPulse } from 'lucide-react';
 
 export default function WellnessPage() {
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 max-w-6xl mx-auto">
       <div>
         <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
           <HeartPulse className="h-8 w-8 text-primary" />
-          Wellness & Mental Health Support
+          Mental Health & Well-being
         </h1>
         <p className="text-muted-foreground mt-1">
-          Access resources and get anonymous, trauma-aware support from our AI.
+          You are not alone. Here are some resources that can help you through this difficult time.
         </p>
       </div>
-      <WellnessSupport />
+      <SupportResources />
     </div>
   );
 }
