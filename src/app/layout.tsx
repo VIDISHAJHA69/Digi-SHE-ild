@@ -30,7 +30,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="font-body antialiased h-full">
+      <body className="font-body antialiased h-full bg-secondary/50">
         <SidebarProvider>
           <Sidebar>
             <AppSidebar />

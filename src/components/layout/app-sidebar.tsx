@@ -8,30 +8,40 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarFooter,
 } from '@/components/ui/sidebar';
 import { AppLogo } from '@/components/icons';
 import {
+  Home,
   LayoutDashboard,
   FileText,
-  Settings,
-  HelpCircle,
-  FolderLock,
-  HeartPulse,
   ShieldCheck,
+  MessageSquareHeart,
+  FolderLock,
+  Gavel,
+  HeartPulse,
 } from 'lucide-react';
 
 const menuItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/reporting', label: 'Report & Guide', icon: FileText },
-  { href: '/evidence-vault', label: 'Evidence Vault', icon: FolderLock },
+  { href: '/', label: 'Home', icon: Home },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/reporting', label: 'Report Incident', icon: FileText },
   { href: '/she-guard', label: 'She-Guard', icon: ShieldCheck },
-  { href: '/wellness', label: 'Wellness Support', icon: HeartPulse },
-  { href: '/settings', label: 'Settings', icon: Settings },
+  { href: '/chat', label: 'Chat with Sakhi', icon: MessageSquareHeart },
+  { href: '/evidence-vault', label: 'Evidence Vault', icon: FolderLock },
+  { href: '/legal-guidance', label: 'Legal Guidance', icon: Gavel },
+  { href: '/wellness', label: 'Mental Health', icon: HeartPulse },
 ];
 
 export default function AppSidebar() {
   const pathname = usePathname();
+
+  const isHome = pathname === '/';
+  const isDashboard = pathname === '/dashboard';
+  const isActive = (href: string) => {
+    if (href === '/') return isHome;
+    if (href === '/dashboard') return isDashboard;
+    return pathname.startsWith(href) && href !== '/';
+  }
 
   return (
     <>
@@ -47,7 +57,7 @@ export default function AppSidebar() {
             <SidebarMenuItem key={item.href}>
               <Link href={item.href}>
                 <SidebarMenuButton
-                  isActive={pathname === item.href}
+                  isActive={item.href === '/' ? pathname === '/' : pathname.startsWith(item.href) && item.href !== '/'}
                   tooltip={item.label}
                 >
                   <item.icon />
@@ -58,16 +68,6 @@ export default function AppSidebar() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="p-2">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton tooltip="Help">
-              <HelpCircle />
-              <span>Help & Support</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
     </>
   );
 }
