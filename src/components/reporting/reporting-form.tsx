@@ -32,7 +32,7 @@ import {
   Loader2,
   Sparkles
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   getLegalGuidance,
   type LegalGuidanceOutput,
@@ -85,9 +85,10 @@ export default function ReportingForm() {
     });
   };
 
-  async function getGuidanceAction() {
-    if (!formData.details || !formData.abuseType) {
-        setError("Please provide incident details and abuse type for legal guidance.");
+  const getGuidanceAction = useCallback(async () => {
+    const incidentInfo = complaint?.complaintDraft || formData.details;
+    if (!incidentInfo) {
+        setError("Please provide incident details for legal guidance.");
         return;
     }
     setIsGuidanceLoading(true);
@@ -95,7 +96,7 @@ export default function ReportingForm() {
     setGuidance(null);
     try {
       const result = await getLegalGuidance({
-        incidentDetails: complaint?.complaintDraft || '',
+        incidentDetails: incidentInfo,
       });
       setGuidance(result);
     } catch (e) {
@@ -104,9 +105,9 @@ export default function ReportingForm() {
     } finally {
       setIsGuidanceLoading(false);
     }
-  }
+  }, [complaint, formData.details]);
 
-  async function generateComplaintAction() {
+  const generateComplaintAction = useCallback(async () => {
      if (!formData.details) {
         setError("Please provide incident details to generate a complaint.");
         return;
@@ -123,16 +124,16 @@ export default function ReportingForm() {
     } finally {
       setIsComplaintLoading(false);
     }
-  }
+  }, [formData]);
 
   useEffect(() => {
-    if (activeTab === 'step3') {
+    if (activeTab === 'step3' && !complaint) {
         generateComplaintAction();
     }
-    if (activeTab === 'step4') {
+    if (activeTab === 'step4' && !guidance) {
         getGuidanceAction();
     }
-  }, [activeTab]);
+  }, [activeTab, complaint, guidance, generateComplaintAction, getGuidanceAction]);
 
 
   return (
@@ -287,7 +288,7 @@ export default function ReportingForm() {
           <CardContent className="space-y-4">
             {isGuidanceLoading && <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin" /> <span className="ml-2">Getting guidance...</span></div>}
             {error && !isGuidanceLoading && <p className="text-sm text-destructive">{error}</p>}
-            {guidance && (
+            {guidance ? (
               <Alert>
                 <AlertTitle className="flex items-center gap-2">
                     <Gavel/>
@@ -308,6 +309,12 @@ export default function ReportingForm() {
                   </div>
                 </AlertDescription>
               </Alert>
+            ) : (
+              !isGuidanceLoading && (
+                <div className="text-center text-muted-foreground p-8">
+                    <p>Legal guidance will be shown here once generated.</p>
+                </div>
+              )
             )}
           </CardContent>
           <CardFooter className="flex justify-between">
