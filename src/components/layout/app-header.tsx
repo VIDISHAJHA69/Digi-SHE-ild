@@ -27,7 +27,7 @@ export default function AppHeader() {
 
       <div className="hidden md:flex items-center gap-2">
         <AppLogo className="h-6 w-6 text-primary" />
-        <span className="font-semibold text-lg">CyberSafe Central</span>
+        <span className="font-semibold text-lg">Digi SHE-ild</span>
       </div>
 
       <div className="flex w-full items-center justify-end gap-4">

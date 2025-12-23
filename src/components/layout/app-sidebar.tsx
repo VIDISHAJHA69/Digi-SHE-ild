@@ -38,7 +38,7 @@ export default function AppSidebar() {
       <SidebarHeader className="border-b border-sidebar-border p-4">
         <Link href="/" className="flex items-center gap-2.5">
           <AppLogo className="h-7 w-7 text-primary" />
-          <h1 className="text-xl font-bold tracking-tight">CyberSafe</h1>
+          <h1 className="text-xl font-bold tracking-tight">Digi SHE-ild</h1>
         </Link>
       </SidebarHeader>
       <SidebarContent className="p-2">

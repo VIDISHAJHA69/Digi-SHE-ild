@@ -6,7 +6,7 @@ import AppHeader from '@/components/layout/app-header';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'CyberSafe Central',
+  title: 'Digi SHE-ild',
   description:
     'An AI-driven platform for online safety, threat detection, and victim support.',
 };

@@ -318,10 +318,10 @@ Evidence attached: ${formData.evidenceName || 'None'}`;
               size="lg"
               variant="secondary"
               className="w-full h-auto py-4 flex flex-col gap-1"
-              onClick={() => handleReport('CyberSafe Central Team')}
+              onClick={() => handleReport('Digi SHE-ild Team')}
             >
               <ShieldCheck className="h-5 w-5" />
-              <span>Report to CyberSafe</span>
+              <span>Report to Digi SHE-ild</span>
               <span className="text-xs font-normal opacity-80">
                 For internal review & support
               </span>

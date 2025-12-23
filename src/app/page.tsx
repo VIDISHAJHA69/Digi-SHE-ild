@@ -8,7 +8,7 @@ export default function Home() {
           Dashboard
         </h1>
         <p className="text-muted-foreground mt-1">
-          Welcome to your CyberSafe Central dashboard.
+          Welcome to your Digi SHE-ild dashboard.
         </p>
       </div>
       <MainDashboard />
