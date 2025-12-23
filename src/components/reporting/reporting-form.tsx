@@ -126,19 +126,20 @@ export default function ReportingForm() {
     }
   }, [formData]);
 
-  useEffect(() => {
-    if (activeTab === 'step3' && !complaint) {
+  const handleTabChange = (value: string) => {
+    setActiveTab(value);
+    if (value === 'step3' && !complaint && !isComplaintLoading) {
         generateComplaintAction();
     }
-    if (activeTab === 'step4' && !guidance) {
+    if (value === 'step4' && !guidance && !isGuidanceLoading) {
         getGuidanceAction();
     }
-  }, [activeTab, complaint, guidance, generateComplaintAction, getGuidanceAction]);
+  }
 
 
   return (
     <Card className="shadow-lg">
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
         <CardHeader>
           <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="step1">Step 1: Incident</TabsTrigger>
