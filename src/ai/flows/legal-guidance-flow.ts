@@ -11,6 +11,14 @@
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
 
+const LocalHelpResourceSchema = z.object({
+  name: z.string().describe('The name of the organization or resource.'),
+  phone: z.string().optional().describe('The contact phone number.'),
+  website: z.string().optional().describe('The website URL.'),
+});
+export type LocalHelpResource = z.infer<typeof LocalHelpResourceSchema>;
+
+
 const LegalGuidanceInputSchema = z.object({
   incidentDetails: z
     .string()
@@ -27,8 +35,7 @@ const LegalGuidanceOutputSchema = z.object({
     .describe(
       'Recommended legal and non-legal actions the victim can take.'
     ),
-  localHelp: z
-    .string()
+  localHelp: z.array(LocalHelpResourceSchema)
     .describe(
       'A list of local help resources including cyber cells, women cyber cells, and support NGOs with placeholder contact numbers and links.'
     ),
@@ -50,16 +57,16 @@ const legalGuidancePrompt = ai.definePrompt({
   Based on the following incident report, provide:
   1.  **Potential Rights**: General information about the user's potential legal rights.
   2.  **Recommended Actions**: A suggested course of action (e.g., reporting to authorities, platforms, seeking support).
-  3.  **Local Help Resources**: A list of key local resources. Provide placeholder contact numbers and website links for the following:
-      - National Cyber Crime Reporting Portal
-      - National Helpline for Women
-      - A generic local police station contact.
-      - A generic support NGO.
+  3.  **Local Help Resources**: A list of key local resources. Provide real phone numbers and website links for the following:
+      - National Cyber Crime Reporting Portal (Phone: 1930, Website: https://cybercrime.gov.in)
+      - National Helpline for Women (Phone: 181 or 1091)
+      - A generic local police contact (use 112).
+      - A generic support NGO (e.g., "Akancha Srivastava Foundation", Website: https://akanchasrivastava.com).
 
   Incident Report:
   "{{{incidentDetails}}}"
 
-  Explain potential rights and recommended actions clearly and empathetically. Format the local help resources in a clear, easy-to-read list.
+  Explain potential rights and recommended actions clearly and empathetically. Format the local help resources as an array of objects, each with a name and phone/website.
   `,
 });
 

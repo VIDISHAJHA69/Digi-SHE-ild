@@ -29,6 +29,18 @@ const faqData = [
      {
       question: "What does the law say about cheating by impersonation online?",
       answer: "When someone creates a fake profile or pretends to be someone else to deceive others, it falls under 'cheating by personation'. Section 419 of the IPC penalizes this offense with imprisonment of up to three years, or with a fine, or with both. If this is done using a computer, provisions of the IT Act (Section 66D) can also apply, which punishes cheating by personation using a communication device or computer resource with imprisonment up to three years and a fine up to one lakh rupees."
+    },
+    {
+      question: "Is taking and sharing photos of a private act without consent a crime?",
+      answer: "Yes, this is known as voyeurism and is a crime under Section 354C of the IPC. It penalizes the act of watching or capturing the image of a woman engaging in a private act where she would usually have the expectation of not being observed. The punishment for a first conviction is imprisonment of not less than one year, but which may extend to three years, and a fine. Subsequent convictions are punished more severely."
+    },
+    {
+      question: "What is cyberbullying and how is it handled by the law?",
+      answer: "Cyberbullying isn't a standalone crime in India but its various forms are covered under different laws. For example, it can be prosecuted under Section 67 of the IT Act (publishing obscene information), Section 507 of the IPC (criminal intimidation by anonymous communication), or Section 354A (sexual harassment). The specific charge depends on the nature of the bullying."
+    },
+    {
+      question: "Are there laws against online trolling?",
+      answer: "While 'trolling' is not legally defined, the acts can be prosecuted. If a troll's comments are defamatory, they can be charged under Section 499 of the IPC (defamation). If they are threatening, Section 503 (criminal intimidation) may apply. If they are obscene, Section 67 of the IT Act is relevant. The legal action depends on the content and intent of the trolling."
     }
 ]
 

@@ -4,10 +4,11 @@ import { useState } from 'react';
 import {
   getLegalGuidance,
   type LegalGuidanceOutput,
+  type LocalHelpResource,
 } from '@/ai/flows/legal-guidance-flow';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Gavel, Sparkles } from 'lucide-react';
+import { Loader2, Gavel, Sparkles, Phone } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import {
   Card,
@@ -17,6 +18,30 @@ import {
   CardTitle,
   CardFooter,
 } from '../ui/card';
+
+const renderLocalHelp = (resources: LocalHelpResource[]) => {
+  return (
+    <ul className="space-y-2">
+      {resources.map((resource, index) => (
+        <li key={index} className="text-sm">
+          <span className="font-semibold">{resource.name}:</span>
+          {resource.phone && (
+            <a href={`tel:${resource.phone}`} className="ml-2 inline-flex items-center gap-1 text-primary hover:underline">
+              <Phone className="h-3 w-3" />
+              {resource.phone} (Tap to call)
+            </a>
+          )}
+          {resource.website && (
+             <a href={resource.website} target="_blank" rel="noopener noreferrer" className="ml-2 text-primary hover:underline">
+                Website
+             </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+};
+
 
 export default function LegalGuidance() {
   const [guidance, setGuidance] = useState<LegalGuidanceOutput | null>(null);
@@ -78,7 +103,7 @@ export default function LegalGuidance() {
               </div>
               <div>
                 <h4 className="font-semibold">Local Help & Resources:</h4>
-                <p className="whitespace-pre-wrap">{guidance.localHelp}</p>
+                <div className="whitespace-pre-wrap">{renderLocalHelp(guidance.localHelp)}</div>
               </div>
             </AlertDescription>
           </Alert>
