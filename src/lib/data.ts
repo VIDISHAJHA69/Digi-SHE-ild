@@ -25,10 +25,10 @@ export const mockEvidence: Evidence[] = [
   {
     id: 'EV001',
     type: 'Screenshot',
-    platform: 'Twitter',
+    platform: 'Twitter / X',
     date: '2023-10-26',
     status: 'Secured',
-    notes: 'Screenshot of a harassing tweet.',
+    notes: 'Screenshot of a harassing tweet with targeted insults.',
   },
   {
     id: 'EV002',
@@ -36,15 +36,15 @@ export const mockEvidence: Evidence[] = [
     platform: 'Instagram',
     date: '2023-10-25',
     status: 'Secured',
-    notes: 'Recording of abusive direct messages.',
+    notes: 'Video of abusive direct messages and threats.',
   },
   {
     id: 'EV003',
     type: 'Screenshot',
     platform: 'Facebook',
     date: '2023-10-24',
-    status: 'In Progress',
-    notes: 'Image of a fake profile.',
+    status: 'Secured',
+    notes: 'Image of a fake profile used for impersonation.',
   },
   {
     id: 'EV004',
@@ -52,7 +52,7 @@ export const mockEvidence: Evidence[] = [
     platform: 'WhatsApp',
     date: '2023-10-23',
     status: 'Secured',
-    notes: 'Timestamp and IP data of a threat.',
+    notes: 'Timestamp and IP data of a message containing a direct threat.',
   },
   {
     id: 'EV005',
@@ -60,6 +60,14 @@ export const mockEvidence: Evidence[] = [
     platform: 'TikTok',
     date: '2023-10-22',
     status: 'Secured',
-    notes: 'Hate speech in comment section.',
+    notes: 'Hate speech and calls for violence in comment section.',
+  },
+  {
+    id: 'EV006',
+    type: 'Screenshot',
+    platform: 'Other',
+    date: '2023-10-21',
+    status: 'In Progress',
+    notes: 'Cyberbullying on a gaming forum.',
   },
 ];

@@ -22,7 +22,6 @@ import {
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/reporting', label: 'New Report', icon: FileText },
-  { href: '/evidence-vault', label: 'Evidence Vault', icon: Shield },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
