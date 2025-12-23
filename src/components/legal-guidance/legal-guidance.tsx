@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import {
   getLegalGuidance,
   type LegalGuidanceOutput,
@@ -8,7 +8,7 @@ import {
 } from '@/ai/flows/legal-guidance-flow';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Gavel, Sparkles, Phone, RotateCw } from 'lucide-react';
+import { Loader2, Gavel, Sparkles, Phone } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import {
   Card,
@@ -20,6 +20,9 @@ import {
 } from '../ui/card';
 
 const renderLocalHelp = (resources: LocalHelpResource[]) => {
+  if (!resources || resources.length === 0) {
+    return <p>No local help resources available at this time.</p>;
+  }
   return (
     <ul className="space-y-2">
       {resources.map((resource, index) => (
@@ -31,7 +34,7 @@ const renderLocalHelp = (resources: LocalHelpResource[]) => {
               className="ml-2 inline-flex items-center gap-1 text-primary hover:underline"
             >
               <Phone className="h-3 w-3" />
-              {resource.phone} (Tap to call)
+              {resource.phone}
             </a>
           )}
           {resource.website && (
@@ -103,25 +106,25 @@ export default function LegalGuidance() {
           </div>
         )}
         {guidance && !isLoading && (
-          <Alert>
+           <Alert>
             <AlertTitle className="flex items-center gap-2">
               <Gavel />
-              Your Legal Guidance
+              Your AI-Generated Guidance
             </AlertTitle>
             <AlertDescription className="mt-4 space-y-4">
-              <div>
+               <div>
                 <h4 className="font-semibold">Local Help & Resources:</h4>
-                <div className="whitespace-pre-wrap">
+                <div className="whitespace-pre-wrap text-sm">
                   {renderLocalHelp(guidance.localHelp)}
                 </div>
               </div>
               <div>
                 <h4 className="font-semibold">Your Potential Rights:</h4>
-                <p className="whitespace-pre-wrap">{guidance.rights}</p>
+                <p className="whitespace-pre-wrap text-sm">{guidance.rights}</p>
               </div>
               <div>
                 <h4 className="font-semibold">Recommended Actions:</h4>
-                <p className="whitespace-pre-wrap">{guidance.actions}</p>
+                <p className="whitespace-pre-wrap text-sm">{guidance.actions}</p>
               </div>
             </AlertDescription>
           </Alert>

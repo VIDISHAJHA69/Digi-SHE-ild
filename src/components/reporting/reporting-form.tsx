@@ -30,12 +30,14 @@ import {
   Heart,
   Gavel,
   Loader2,
-  Sparkles
+  Sparkles,
+  Phone,
 } from 'lucide-react';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import {
   getLegalGuidance,
   type LegalGuidanceOutput,
+  type LocalHelpResource,
 } from '@/ai/flows/legal-guidance-flow';
 import {
   generateComplaint,
@@ -59,6 +61,40 @@ const platforms = [
   'WhatsApp',
   'Other',
 ];
+
+const renderLocalHelp = (resources: LocalHelpResource[]) => {
+  if (!resources || resources.length === 0) {
+    return <p>No local help resources available at this time.</p>;
+  }
+  return (
+    <ul className="space-y-2">
+      {resources.map((resource, index) => (
+        <li key={index} className="text-sm">
+          <span className="font-semibold">{resource.name}:</span>
+          {resource.phone && (
+            <a
+              href={`tel:${resource.phone}`}
+              className="ml-2 inline-flex items-center gap-1 text-primary hover:underline"
+            >
+              <Phone className="h-3 w-3" />
+              {resource.phone}
+            </a>
+          )}
+          {resource.website && (
+            <a
+              href={resource.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-2 text-primary hover:underline"
+            >
+              Website
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+};
 
 export default function ReportingForm() {
   const { toast } = useToast();
@@ -258,22 +294,32 @@ export default function ReportingForm() {
             <CardDescription>Our AI has drafted a formal complaint based on the information you provided. Review and edit if needed.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex items-center gap-2 text-muted-foreground">
-              <FileText className="h-4 w-4" />
-              <span className="text-sm font-semibold">Complaint Draft</span>
-            </div>
-            <div className="p-4 bg-secondary/50 rounded-lg border h-64 overflow-y-auto">
-             {isComplaintLoading && <div className="flex items-center justify-center h-full"><Loader2 className="h-8 w-8 animate-spin" /> <span className="ml-2">Generating...</span></div>}
-              {error && !isComplaintLoading && <p className="text-sm text-destructive">{error}</p>}
+             {isComplaintLoading && <div className="flex items-center justify-center h-full p-8"><Loader2 className="h-8 w-8 animate-spin" /> <span className="ml-2">Generating Complaint...</span></div>}
+              {error && !isComplaintLoading && <p className="text-sm text-destructive p-4">{error}</p>}
               {complaint && (
-                 <pre className="text-sm whitespace-pre-wrap font-body">
-                    {complaint.complaintDraft}
-                 </pre>
+                <>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                    <FileText className="h-4 w-4" />
+                    <span className="text-sm font-semibold">Complaint Draft</span>
+                </div>
+                <div className="p-4 bg-secondary/50 rounded-lg border h-64 overflow-y-auto">
+                    <pre className="text-sm whitespace-pre-wrap font-body">
+                        {complaint.complaintDraft}
+                    </pre>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                This standardized complaint is ready for submission to platforms or authorities.
+                </p>
+                </>
               )}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              This standardized complaint is ready for submission to platforms or authorities.
-            </p>
+               {!complaint && !isComplaintLoading && (
+                <div className="text-center p-8">
+                    <Button onClick={generateComplaintAction}>
+                        <Sparkles className="mr-2 h-4 w-4"/>
+                        Generate Complaint
+                    </Button>
+                </div>
+            )}
           </CardContent>
            <CardFooter className="flex justify-between">
             <Button variant="outline" onClick={() => setActiveTab('step2')}>Previous</Button>
@@ -288,7 +334,7 @@ export default function ReportingForm() {
           </CardHeader>
           <CardContent className="space-y-4">
             {isGuidanceLoading && <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin" /> <span className="ml-2">Getting guidance...</span></div>}
-            {error && !isGuidanceLoading && <p className="text-sm text-destructive">{error}</p>}
+            {error && !isGuidanceLoading && <p className="text-sm text-destructive p-4">{error}</p>}
             {guidance ? (
               <Alert>
                 <AlertTitle className="flex items-center gap-2">
@@ -297,6 +343,10 @@ export default function ReportingForm() {
                 </AlertTitle>
                 <AlertDescription className="mt-2 space-y-4">
                   <div>
+                    <h4 className="font-semibold">Local Help & Resources:</h4>
+                    <div className="whitespace-pre-wrap">{renderLocalHelp(guidance.localHelp)}</div>
+                  </div>
+                   <div>
                     <h4 className="font-semibold">Your Potential Rights:</h4>
                     <p className="whitespace-pre-wrap">{guidance.rights}</p>
                   </div>
@@ -304,16 +354,16 @@ export default function ReportingForm() {
                     <h4 className="font-semibold">Recommended Actions:</h4>
                     <p className="whitespace-pre-wrap">{guidance.actions}</p>
                   </div>
-                   <div>
-                    <h4 className="font-semibold">Local Help & Resources:</h4>
-                    <p className="whitespace-pre-wrap">{guidance.localHelp}</p>
-                  </div>
                 </AlertDescription>
               </Alert>
             ) : (
               !isGuidanceLoading && (
                 <div className="text-center text-muted-foreground p-8">
-                    <p>Legal guidance will be shown here once generated.</p>
+                    <Button onClick={getGuidanceAction} disabled={!complaint}>
+                         <Sparkles className="mr-2 h-4 w-4"/>
+                        Get AI Legal Guidance
+                    </Button>
+                     <p className="text-xs mt-2">First, generate a complaint draft in the previous step.</p>
                 </div>
               )
             )}
