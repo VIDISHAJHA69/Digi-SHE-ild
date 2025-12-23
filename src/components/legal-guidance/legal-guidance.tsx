@@ -93,6 +93,10 @@ export default function LegalGuidance() {
               Your Legal Guidance
             </AlertTitle>
             <AlertDescription className="mt-4 space-y-4">
+               <div>
+                <h4 className="font-semibold">Local Help & Resources:</h4>
+                <div className="whitespace-pre-wrap">{renderLocalHelp(guidance.localHelp)}</div>
+              </div>
               <div>
                 <h4 className="font-semibold">Your Potential Rights:</h4>
                 <p className="whitespace-pre-wrap">{guidance.rights}</p>
@@ -100,10 +104,6 @@ export default function LegalGuidance() {
               <div>
                 <h4 className="font-semibold">Recommended Actions:</h4>
                 <p className="whitespace-pre-wrap">{guidance.actions}</p>
-              </div>
-              <div>
-                <h4 className="font-semibold">Local Help & Resources:</h4>
-                <div className="whitespace-pre-wrap">{renderLocalHelp(guidance.localHelp)}</div>
               </div>
             </AlertDescription>
           </Alert>
