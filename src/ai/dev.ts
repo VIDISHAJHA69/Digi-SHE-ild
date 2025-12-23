@@ -3,3 +3,6 @@ config();
 
 import '@/ai/flows/she-guard-enhanced-protection.ts';
 import '@/ai/flows/dynamic-risk-assessment.ts';
+import '@/ai/flows/threat-detection-flow.ts';
+import '@/ai/flows/legal-guidance-flow.ts';
+import '@/ai/flows/wellness-support-flow.ts';

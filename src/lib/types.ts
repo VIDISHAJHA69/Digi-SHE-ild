@@ -7,8 +7,8 @@ export type Threat = {
 
 export type Evidence = {
   id: string;
-  type: 'Screenshot' | 'Screen Recording' | 'Metadata';
-  platform: 'Twitter' | 'Facebook' | 'Instagram' | 'WhatsApp' | 'TikTok';
+  type: string;
+  platform: string;
   date: string;
   status: 'Secured' | 'In Progress';
   notes: string;

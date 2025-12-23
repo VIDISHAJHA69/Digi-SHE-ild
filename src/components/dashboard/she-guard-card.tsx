@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Loader2, ShieldCheck, ShieldQuestion } from 'lucide-react';
+import { Loader2, ShieldCheck } from 'lucide-react';
 
 export default function SheGuardCard() {
   const [protection, setProtection] =
@@ -26,13 +26,13 @@ export default function SheGuardCard() {
     setIsLoading(true);
     try {
       const result = await sheGuardEnhancedProtection({
-        userDescription: 'A female content creator who often receives unsolicited messages.',
+        userDescription:
+          'A female content creator who often receives unsolicited messages.',
         recentMessages: ['"you look so hot"', '"i know where you live"'],
         isFemale: true,
         isUnderage: false,
       });
       setProtection(result);
-      // If protection is needed, automatically enable the switch
       if (result.enhancedProtectionNeeded) {
         setIsEnabled(true);
       }
@@ -54,7 +54,7 @@ export default function SheGuardCard() {
   const handleToggle = (checked: boolean) => {
     setIsEnabled(checked);
   };
-  
+
   return (
     <Card className="shadow-lg flex flex-col h-full bg-gradient-to-br from-primary/5 via-background to-background">
       <CardHeader>
@@ -63,7 +63,7 @@ export default function SheGuardCard() {
           She-Guard
         </CardTitle>
         <CardDescription>
-          Advanced, risk-based safety for female and underage users.
+          Enhanced protection for high-risk groups.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-grow flex flex-col justify-center items-center gap-4">
@@ -83,15 +83,15 @@ export default function SheGuardCard() {
               </Label>
             </div>
             <div className="text-center p-3 bg-background rounded-lg border">
-                {protection?.enhancedProtectionNeeded ? (
-                     <p className="text-sm text-primary font-semibold">
-                     AI recommends activation.
-                   </p>
-                ) : (
-                    <p className="text-sm text-muted-foreground">
-                    AI analysis complete.
-                  </p>
-                )}
+              {protection?.enhancedProtectionNeeded ? (
+                <p className="text-sm text-primary font-semibold">
+                  AI recommends activation based on risk profile.
+                </p>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  AI analysis complete. Standard protection active.
+                </p>
+              )}
               <p className="text-xs text-muted-foreground mt-1">
                 {protection?.reason}
               </p>

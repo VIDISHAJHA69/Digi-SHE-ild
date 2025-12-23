@@ -21,8 +21,22 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, FileText, Send, AlertTriangle, ShieldCheck } from 'lucide-react';
+import {
+  Upload,
+  FileText,
+  Send,
+  AlertTriangle,
+  ShieldCheck,
+  Heart,
+  Gavel,
+  Loader2
+} from 'lucide-react';
 import { useState } from 'react';
+import {
+  getLegalGuidance,
+  type LegalGuidanceOutput,
+} from '@/ai/flows/legal-guidance-flow';
+import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 
 const abuseTypes = [
   'Harassment',
@@ -32,7 +46,14 @@ const abuseTypes = [
   'Cyberbullying',
   'Other',
 ];
-const platforms = ['Twitter / X', 'Facebook', 'Instagram', 'TikTok', 'WhatsApp', 'Other'];
+const platforms = [
+  'Twitter / X',
+  'Facebook',
+  'Instagram',
+  'TikTok',
+  'WhatsApp',
+  'Other',
+];
 
 export default function ReportingForm() {
   const { toast } = useToast();
@@ -43,6 +64,12 @@ export default function ReportingForm() {
     link: '',
     evidenceName: '',
   });
+
+  const [guidance, setGuidance] = useState<LegalGuidanceOutput | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState('step1');
+
 
   const generatedComplaint = `INCIDENT REPORT
 Platform: ${formData.platform || '[Not Specified]'}
@@ -61,15 +88,37 @@ Evidence attached: ${formData.evidenceName || 'None'}`;
     });
   };
 
+  async function getGuidanceAction() {
+    if (!formData.details || !formData.abuseType) {
+        setError("Please provide incident details and abuse type for legal guidance.");
+        return;
+    }
+    setIsLoading(true);
+    setError(null);
+    setGuidance(null);
+    try {
+      const result = await getLegalGuidance({
+        incidentDetails: generatedComplaint,
+      });
+      setGuidance(result);
+    } catch (e) {
+      setError('Failed to get legal guidance. Please try again.');
+      console.error(e);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
     <Card className="shadow-lg">
-      <Tabs defaultValue="step1" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <CardHeader>
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="step1">Step 1: Incident</TabsTrigger>
             <TabsTrigger value="step2">Step 2: Evidence</TabsTrigger>
-            <TabsTrigger value="step3">Step 3: Review</TabsTrigger>
-            <TabsTrigger value="step4">Step 4: Submit</TabsTrigger>
+            <TabsTrigger value="step3">Step 3: Complaint</TabsTrigger>
+            <TabsTrigger value="step4">Step 4: Guidance</TabsTrigger>
+            <TabsTrigger value="step5">Step 5: Submit</TabsTrigger>
           </TabsList>
         </CardHeader>
 
@@ -78,36 +127,66 @@ Evidence attached: ${formData.evidenceName || 'None'}`;
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="platform">Platform</Label>
-                <Select onValueChange={(v) => setFormData({ ...formData, platform: v })}>
+                <Select
+                  onValueChange={(v) => setFormData({ ...formData, platform: v })}
+                >
                   <SelectTrigger id="platform">
                     <SelectValue placeholder="Select a platform" />
                   </SelectTrigger>
                   <SelectContent>
-                    {platforms.map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                    {platforms.map((p) => (
+                      <SelectItem key={p} value={p}>
+                        {p}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="abuse-type">Type of Abuse</Label>
-                <Select onValueChange={(v) => setFormData({ ...formData, abuseType: v })}>
+                <Select
+                  onValueChange={(v) =>
+                    setFormData({ ...formData, abuseType: v })
+                  }
+                >
                   <SelectTrigger id="abuse-type">
                     <SelectValue placeholder="Select abuse type" />
                   </SelectTrigger>
                   <SelectContent>
-                    {abuseTypes.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                    {abuseTypes.map((t) => (
+                      <SelectItem key={t} value={t}>
+                        {t}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="link">Link to Content/Profile</Label>
-              <Input id="link" placeholder="https://..." onChange={(e) => setFormData({ ...formData, link: e.target.value })}/>
+              <Input
+                id="link"
+                placeholder="https://..."
+                onChange={(e) =>
+                  setFormData({ ...formData, link: e.target.value })
+                }
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="details">Details of Incident</Label>
-              <Textarea id="details" placeholder="Describe what happened..." rows={5} onChange={(e) => setFormData({ ...formData, details: e.target.value })}/>
+              <Textarea
+                id="details"
+                placeholder="Describe what happened..."
+                rows={5}
+                onChange={(e) =>
+                  setFormData({ ...formData, details: e.target.value })
+                }
+              />
             </div>
           </CardContent>
+           <CardFooter>
+            <Button onClick={() => setActiveTab('step2')}>Next Step: Evidence</Button>
+          </CardFooter>
         </TabsContent>
 
         <TabsContent value="step2">
@@ -124,18 +203,36 @@ Evidence attached: ${formData.evidenceName || 'None'}`;
                 {formData.evidenceName || 'Select File'}
               </Label>
             </Button>
-            <Input id="evidence-upload" type="file" className="sr-only" onChange={(e) => setFormData({...formData, evidenceName: e.target.files?.[0].name || ''})} />
+            <Input
+              id="evidence-upload"
+              type="file"
+              className="sr-only"
+              onChange={(e) =>
+                setFormData({
+                  ...formData,
+                  evidenceName: e.target.files?.[0].name || '',
+                })
+              }
+            />
             <p className="text-xs text-muted-foreground">
               Your evidence will be encrypted and stored in the vault.
             </p>
           </CardContent>
+          <CardFooter className="flex justify-between">
+            <Button variant="outline" onClick={() => setActiveTab('step1')}>Previous</Button>
+            <Button onClick={() => setActiveTab('step3')}>Next Step: Review Complaint</Button>
+          </CardFooter>
         </TabsContent>
 
         <TabsContent value="step3">
+          <CardHeader>
+            <CardTitle>Auto-Generated Complaint</CardTitle>
+            <CardDescription>Our AI has drafted a formal complaint based on the information you provided. Review it below.</CardDescription>
+          </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-2 text-muted-foreground">
-                <FileText className="h-4 w-4" />
-                <span className="text-sm font-semibold">Generated Complaint</span>
+              <FileText className="h-4 w-4" />
+              <span className="text-sm font-semibold">Complaint Draft</span>
             </div>
             <div className="p-4 bg-secondary/50 rounded-lg border h-64 overflow-y-auto">
               <pre className="text-sm whitespace-pre-wrap font-body">
@@ -143,33 +240,108 @@ Evidence attached: ${formData.evidenceName || 'None'}`;
               </pre>
             </div>
             <p className="text-xs text-muted-foreground">
-              This standardized complaint is ready for submission.
+              This standardized complaint is ready for submission to platforms or authorities.
             </p>
           </CardContent>
+           <CardFooter className="flex justify-between">
+            <Button variant="outline" onClick={() => setActiveTab('step2')}>Previous</Button>
+            <Button onClick={() => { setActiveTab('step4'); getGuidanceAction(); }}>Next Step: Get Guidance</Button>
+          </CardFooter>
         </TabsContent>
-        
+
         <TabsContent value="step4">
-            <CardHeader>
-                <CardTitle>One-Tap Reporting</CardTitle>
-                <CardDescription>Submit your generated complaint directly to the relevant platforms and authorities.</CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Button size="lg" className="w-full h-auto py-4 flex flex-col gap-1" onClick={() => handleReport(formData.platform)}>
-                    <Send className="h-5 w-5" />
-                    <span>Report to {formData.platform || 'Platform'}</span>
-                    <span className="text-xs font-normal opacity-80">Submit to content moderation</span>
-                </Button>
-                <Button size="lg" variant="destructive" className="w-full h-auto py-4 flex flex-col gap-1" onClick={() => handleReport('Cybercrime Authorities')}>
-                    <AlertTriangle className="h-5 w-5" />
-                    <span>Report to Authorities</span>
-                    <span className="text-xs font-normal opacity-80">Submit to law enforcement</span>
-                </Button>
-                 <Button size="lg" variant="secondary" className="w-full h-auto py-4 flex flex-col gap-1" onClick={() => handleReport('CyberSafe Central Team')}>
-                    <ShieldCheck className="h-5 w-5" />
-                    <span>Report to CyberSafe</span>
-                    <span className="text-xs font-normal opacity-80">For internal review & support</span>
-                </Button>
-            </CardContent>
+          <CardHeader>
+            <CardTitle>In-App Legal Guidance</CardTitle>
+            <CardDescription>Understand your rights and the next steps you can take with AI-powered legal information.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {isLoading && <div className="flex items-center justify-center p-8"><Loader2 className="h-8 w-8 animate-spin" /> <span className="ml-2">Getting guidance...</span></div>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
+            {guidance && (
+              <Alert>
+                <AlertTitle className="flex items-center gap-2">
+                    <Gavel/>
+                  AI Legal Guidance
+                </AlertTitle>
+                <AlertDescription className="mt-2 space-y-3">
+                  <div>
+                    <h4 className="font-semibold">Your Rights:</h4>
+                    <p className="whitespace-pre-wrap">{guidance.rights}</p>
+                  </div>
+                   <div>
+                    <h4 className="font-semibold">Recommended Actions:</h4>
+                    <p className="whitespace-pre-wrap">{guidance.actions}</p>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            )}
+          </CardContent>
+          <CardFooter className="flex justify-between">
+            <Button variant="outline" onClick={() => setActiveTab('step3')}>Previous</Button>
+            <Button onClick={() => setActiveTab('step5')}>Next Step: Submit</Button>
+          </CardFooter>
+        </TabsContent>
+
+        <TabsContent value="step5">
+          <CardHeader>
+            <CardTitle>One-Tap Reporting & Support</CardTitle>
+            <CardDescription>
+              Submit your generated complaint directly to the relevant
+              platforms, authorities, and support organizations.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Button
+              size="lg"
+              className="w-full h-auto py-4 flex flex-col gap-1"
+              onClick={() => handleReport(formData.platform)}
+            >
+              <Send className="h-5 w-5" />
+              <span>Report to {formData.platform || 'Platform'}</span>
+              <span className="text-xs font-normal opacity-80">
+                Submit to content moderation
+              </span>
+            </Button>
+            <Button
+              size="lg"
+              variant="destructive"
+              className="w-full h-auto py-4 flex flex-col gap-1"
+              onClick={() => handleReport('Cybercrime Authorities')}
+            >
+              <AlertTriangle className="h-5 w-5" />
+              <span>Report to Authorities</span>
+              <span className="text-xs font-normal opacity-80">
+                Submit to law enforcement
+              </span>
+            </Button>
+            <Button
+              size="lg"
+              variant="secondary"
+              className="w-full h-auto py-4 flex flex-col gap-1"
+              onClick={() => handleReport('CyberSafe Central Team')}
+            >
+              <ShieldCheck className="h-5 w-5" />
+              <span>Report to CyberSafe</span>
+              <span className="text-xs font-normal opacity-80">
+                For internal review & support
+              </span>
+            </Button>
+             <Button
+              size="lg"
+              variant="outline"
+              className="w-full h-auto py-4 flex flex-col gap-1"
+              onClick={() => handleReport('a Support NGO')}
+            >
+              <Heart className="h-5 w-5" />
+              <span>Contact Support NGO</span>
+              <span className="text-xs font-normal opacity-80">
+                Connect with a partner organization
+              </span>
+            </Button>
+          </CardContent>
+           <CardFooter className="mt-4">
+            <Button variant="outline" onClick={() => setActiveTab('step4')}>Previous</Button>
+          </CardFooter>
         </TabsContent>
       </Tabs>
     </Card>

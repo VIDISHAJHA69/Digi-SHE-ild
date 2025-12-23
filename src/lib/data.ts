@@ -1,25 +1,18 @@
-import type { Threat, Evidence } from './types';
+export type Threat = {
+  id: string;
+  description: string;
+  level: 'high' | 'medium' | 'low';
+  timestamp: string;
+};
 
-export const mockThreats: Threat[] = [
-  {
-    id: '1',
-    description: 'A user has sent you a message containing suspicious language.',
-    level: 'medium',
-    timestamp: '2 mins ago',
-  },
-  {
-    id: '2',
-    description: 'Potential impersonation account detected: @user_clone_123.',
-    level: 'high',
-    timestamp: '1 hour ago',
-  },
-  {
-    id: '3',
-    description: 'A comment on your post has been flagged for harassment.',
-    level: 'medium',
-    timestamp: '3 hours ago',
-  },
-];
+export type Evidence = {
+  id: string;
+  type: string;
+  platform: string;
+  date: string;
+  status: 'Secured' | 'In Progress';
+  notes: string;
+};
 
 export const mockEvidence: Evidence[] = [
   {
@@ -28,7 +21,7 @@ export const mockEvidence: Evidence[] = [
     platform: 'Twitter / X',
     date: '2023-10-26',
     status: 'Secured',
-    notes: 'Screenshot of a harassing tweet with targeted insults.',
+    notes: 'Screenshot of a tweet containing a direct threat of violence.',
   },
   {
     id: 'EV002',
@@ -36,7 +29,8 @@ export const mockEvidence: Evidence[] = [
     platform: 'Instagram',
     date: '2023-10-25',
     status: 'Secured',
-    notes: 'Video of abusive direct messages and threats.',
+    notes:
+      'Video recording of a user sending repeated, harassing direct messages.',
   },
   {
     id: 'EV003',
@@ -44,15 +38,17 @@ export const mockEvidence: Evidence[] = [
     platform: 'Facebook',
     date: '2023-10-24',
     status: 'Secured',
-    notes: 'Image of a fake profile used for impersonation.',
+    notes:
+      'Image of a comment thread showing coordinated cyberbullying by multiple users.',
   },
   {
     id: 'EV004',
-    type: 'Metadata',
+    type: 'Metadata (JSON)',
     platform: 'WhatsApp',
     date: '2023-10-23',
     status: 'Secured',
-    notes: 'Timestamp and IP data of a message containing a direct threat.',
+    notes:
+      'Exported message data including timestamps and sender information of a scam attempt.',
   },
   {
     id: 'EV005',
@@ -60,14 +56,14 @@ export const mockEvidence: Evidence[] = [
     platform: 'TikTok',
     date: '2023-10-22',
     status: 'Secured',
-    notes: 'Hate speech and calls for violence in comment section.',
+    notes: 'A comment containing severe hate speech and racist remarks.',
   },
   {
     id: 'EV006',
     type: 'Screenshot',
-    platform: 'Other',
+    platform: 'Discord',
     date: '2023-10-21',
-    status: 'In Progress',
-    notes: 'Cyberbullying on a gaming forum.',
+    status: 'Secured',
+    notes: 'Doxing: A user posting private information of another user without consent.',
   },
 ];

@@ -14,16 +14,17 @@ import { AppLogo } from '@/components/icons';
 import {
   LayoutDashboard,
   FileText,
-  Shield,
   Settings,
   HelpCircle,
   FolderLock,
+  HeartPulse,
 } from 'lucide-react';
 
 const menuItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/reporting', label: 'New Report', icon: FileText },
+  { href: '/reporting', label: 'Report & Guide', icon: FileText },
   { href: '/evidence-vault', label: 'Evidence Vault', icon: FolderLock },
+  { href: '/wellness', label: 'Wellness Support', icon: HeartPulse },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -35,9 +36,7 @@ export default function AppSidebar() {
       <SidebarHeader className="border-b border-sidebar-border p-4">
         <Link href="/" className="flex items-center gap-2.5">
           <AppLogo className="h-7 w-7 text-primary" />
-          <h1 className="text-xl font-bold tracking-tight">
-            CyberSafe
-          </h1>
+          <h1 className="text-xl font-bold tracking-tight">CyberSafe</h1>
         </Link>
       </SidebarHeader>
       <SidebarContent className="p-2">

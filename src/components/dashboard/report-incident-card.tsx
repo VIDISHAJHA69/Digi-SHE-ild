@@ -15,17 +15,15 @@ export default function ReportIncidentCard() {
       <CardHeader>
         <CardTitle className="flex items-center gap-3">
           <FilePlus2 className="h-6 w-6 text-primary" />
-          Unified Reporting
+          Report & Legal Guidance
         </CardTitle>
         <CardDescription>
-          Report cyber-abuse from any platform with a single, streamlined form.
+          One-stop solution to report abuse, get legal info, and contact support.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <p className="text-sm text-muted-foreground mb-4">
-          Witnessed or experienced online harassment, threats, or impersonation?
-          Start your report here to take action. We'll guide you through the
-          process.
+          Streamline the reporting process across platforms, understand your legal rights, and connect with cyber cells and NGOs. Our AI will help you draft complaints.
         </p>
         <Link href="/reporting">
           <Button>
