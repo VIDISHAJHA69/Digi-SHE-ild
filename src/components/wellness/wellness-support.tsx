@@ -71,6 +71,12 @@ export default function WellnessSupport() {
           Get Support
         </Button>
         {error && <p className="text-sm text-destructive">{error}</p>}
+        {isLoading && (
+          <div className="flex justify-center items-center p-8">
+            <Loader2 className="mr-2 h-8 w-8 animate-spin" />
+            <span>Generating Support...</span>
+          </div>
+        )}
         {support && (
           <Alert>
              <AlertTitle className="flex items-center gap-2">
