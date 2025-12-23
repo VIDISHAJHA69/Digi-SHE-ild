@@ -16,7 +16,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Loader2, ShieldCheck, Sparkles } from 'lucide-react';
+import { Loader2, Sparkles } from 'lucide-react';
 
 export default function SheGuardCard() {
   const [protection, setProtection] =
@@ -27,7 +27,7 @@ export default function SheGuardCard() {
 
   async function getSheGuardStatusAction() {
     setIsLoading(true);
-    setHasAnalyzed(false); // Reset analysis state
+    setProtection(null);
     try {
       const result = await sheGuardEnhancedProtection({
         userDescription:
@@ -39,6 +39,8 @@ export default function SheGuardCard() {
       setProtection(result);
       if (result.enhancedProtectionNeeded) {
         setIsEnabled(true);
+      } else {
+        setIsEnabled(false);
       }
     } catch (error) {
       console.error('Failed to get She-Guard status', error);
@@ -48,7 +50,7 @@ export default function SheGuardCard() {
       });
     } finally {
       setIsLoading(false);
-      setHasAnalyzed(true); // Set analysis state after completion
+      setHasAnalyzed(true);
     }
   }
 
@@ -74,46 +76,54 @@ export default function SheGuardCard() {
           </Button>
         )}
 
-        {isLoading ? (
+        {isLoading && (
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="h-12 w-12 animate-spin text-primary" />
             <p className="text-muted-foreground">Analyzing risk profile...</p>
           </div>
-        ) : (
-          hasAnalyzed && (
-            <>
-              <div className="flex items-center space-x-4">
-                <Switch
-                  id="she-guard-toggle"
-                  checked={isEnabled}
-                  onCheckedChange={handleToggle}
-                  aria-label="Toggle She-Guard Protection"
-                  className="data-[state=checked]:bg-primary"
-                />
-                <Label htmlFor="she-guard-toggle" className="text-xl font-medium">
-                  {isEnabled ? 'Protection Active' : 'Protection Inactive'}
-                </Label>
-              </div>
-              <div className="text-center p-4 bg-secondary/50 rounded-lg border max-w-md">
-                {protection?.enhancedProtectionNeeded ? (
-                  <p className="font-semibold text-primary">
-                    AI Recommends Activation
-                  </p>
-                ) : (
-                  <p className="font-semibold text-muted-foreground">
-                    Standard Protection is Active
-                  </p>
-                )}
-                <p className="text-sm text-muted-foreground mt-1">
-                  {protection?.reason}
+        )}
+
+        {hasAnalyzed && !isLoading && (
+          <>
+            <div className="flex items-center space-x-4">
+              <Switch
+                id="she-guard-toggle"
+                checked={isEnabled}
+                onCheckedChange={handleToggle}
+                aria-label="Toggle She-Guard Protection"
+                className="data-[state=checked]:bg-primary"
+              />
+              <Label
+                htmlFor="she-guard-toggle"
+                className="text-xl font-medium"
+              >
+                {isEnabled ? 'Protection Active' : 'Protection Inactive'}
+              </Label>
+            </div>
+            <div className="text-center p-4 bg-secondary/50 rounded-lg border max-w-md">
+              {protection?.enhancedProtectionNeeded ? (
+                <p className="font-semibold text-primary">
+                  AI Recommends Activation
                 </p>
-              </div>
-            </>
-          )
+              ) : (
+                <p className="font-semibold text-muted-foreground">
+                  Standard Protection is Active
+                </p>
+              )}
+              <p className="text-sm text-muted-foreground mt-1">
+                {protection?.reason}
+              </p>
+            </div>
+            <Button variant="outline" onClick={() => setHasAnalyzed(false)}>
+              Re-analyze Risk
+            </Button>
+          </>
         )}
       </CardContent>
       <CardFooter className="text-xs text-muted-foreground">
-        She-Guard automatically filters harmful content, limits unwanted interactions, and provides priority support when enabled. You can manage this setting at any time.
+        She-Guard automatically filters harmful content, limits unwanted
+        interactions, and provides priority support when enabled. You can
+        manage this setting at any time.
       </CardFooter>
     </Card>
   );
