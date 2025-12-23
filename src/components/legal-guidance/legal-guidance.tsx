@@ -52,7 +52,7 @@ const renderLocalHelp = (resources: LocalHelpResource[]) => {
 
 export default function LegalGuidance() {
   const [guidance, setGuidance] = useState<LegalGuidanceOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(true); // Start loading on mount
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userInput, setUserInput] = useState(
     'I am being harassed online with threatening messages.'
@@ -65,10 +65,8 @@ export default function LegalGuidance() {
     }
     setIsLoading(true);
     setError(null);
-    if (!guidance) {
-      // Don't clear previous guidance if we're just refreshing
-      setGuidance(null);
-    }
+    setGuidance(null);
+
     try {
       const result = await getLegalGuidance({ incidentDetails: userInput });
       setGuidance(result);
@@ -78,12 +76,7 @@ export default function LegalGuidance() {
     } finally {
       setIsLoading(false);
     }
-  }, [userInput, guidance]);
-
-  useEffect(() => {
-    getGuidanceAction();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [userInput]);
 
   return (
     <Card className="shadow-lg">
@@ -139,9 +132,9 @@ export default function LegalGuidance() {
           {isLoading ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
-            <RotateCw className="mr-2 h-4 w-4" />
+            <Sparkles className="mr-2 h-4 w-4" />
           )}
-          Refresh Guidance
+          Get Guidance
         </Button>
       </CardFooter>
     </Card>
